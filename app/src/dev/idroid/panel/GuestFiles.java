@@ -72,6 +72,7 @@ final class GuestFiles {
         // boot without it (off, or a safe boot) runs none of them.
         daemonJobs(c, root, enableSileo && SileoBootstrap.isInstalled(root),
                 device == Device.PHONE ? (islandFill ? "yes" : "no") : null);
+        disableLowMemoryDaemons(root);
         shallowFramebuffer(root);
         timeZone(root, device);
         registry(c, root);
@@ -86,6 +87,40 @@ final class GuestFiles {
             Log.w(TAG, "cannot prepare rootless bootstrap", e);
             // Not to be tried again at every boot: Settings shows it off and downloads again.
             if (!SileoBootstrap.isInstalled(root)) SileoDownload.reject(downloads);
+        }
+    }
+
+    /**
+     * Ultra-Lite (from the MT6993 fork): daemons that stay resident and this build does without.
+     * Added to launchd's disabled.plist after fwprep has written it, before every boot.
+     */
+    private static final String[] LOW_MEMORY_DAEMONS = {
+        "com.apple.geod", "com.apple.replayd", "com.apple.mobilerepaird",
+        "com.apple.safetyalertsd", "com.apple.sleepd", "com.apple.momentsd", "com.apple.tipsd",
+    };
+
+    private static void disableLowMemoryDaemons(File root) {
+        File f = new File(root, "private/var/db/com.apple.xpc.launchd/disabled.plist");
+        if (!f.isFile()) return;
+        try {
+            String xml = new String(readAll(f), java.nio.charset.StandardCharsets.UTF_8);
+            int end = xml.lastIndexOf("</dict>");
+            if (end < 0) return;
+            StringBuilder add = new StringBuilder();
+            for (String label : LOW_MEMORY_DAEMONS) {
+                String key = "<key>" + label + "</key>";
+                if (!xml.contains(key)) add.append("\t").append(key).append("\n\t\t<true/>\n\t");
+            }
+            if (add.length() == 0) return;
+            File fresh = new File(f.getPath() + ".new");
+            try (OutputStream out = new FileOutputStream(fresh)) {
+                out.write((xml.substring(0, end) + add + xml.substring(end))
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            fresh.setReadable(true, false);
+            if (!fresh.renameTo(f)) throw new IOException("cannot update " + f);
+        } catch (IOException e) {
+            Log.w(TAG, "cannot disable daemons for Ultra-Lite", e);
         }
     }
 
