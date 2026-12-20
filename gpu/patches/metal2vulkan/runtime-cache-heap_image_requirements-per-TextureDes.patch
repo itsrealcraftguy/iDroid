@@ -10,10 +10,10 @@ Signed-off-by: 520Yui940 <184087827+520Yui940@users.noreply.github.com>
  2 files changed, 32 insertions(+), 11 deletions(-)
 
 diff --git a/crates/metal2vulkan-runtime/src/device.rs b/crates/metal2vulkan-runtime/src/device.rs
-index 5eb6f5fb46698126549ffdba446ec840af6d0d4d..3ba2a221e6bd7020a26deccf0f697ef5eeaacbe8 100644
+index 906b9a1cf9cd701353267a2113a24a8752b43561..5fd0a5a40ffccf6cf52bdf4c1876e5cd881b9641 100644
 --- a/crates/metal2vulkan-runtime/src/device.rs
 +++ b/crates/metal2vulkan-runtime/src/device.rs
-@@ -387,6 +387,12 @@ pub(crate) struct Core {
+@@ -392,6 +392,12 @@ pub(crate) struct Core {
      /// The device's `bufferImageGranularity`, which a heap texture's size and alignment are
      /// rounded to.
      pub(crate) granularity: u64,
@@ -26,7 +26,7 @@ index 5eb6f5fb46698126549ffdba446ec840af6d0d4d..3ba2a221e6bd7020a26deccf0f697ef5
      /// For the device tests: how many more Private allocations of the Private type fail as out
      /// of device memory, before the driver is called.
      #[cfg(all(test, any(m2v_gpu, m2v_cpu_icd)))]
-@@ -1323,6 +1329,7 @@ impl Device {
+@@ -1360,6 +1366,7 @@ impl Device {
              max_block_len,
              max_allocations,
              granularity,
@@ -35,7 +35,7 @@ index 5eb6f5fb46698126549ffdba446ec840af6d0d4d..3ba2a221e6bd7020a26deccf0f697ef5
              fail_private: std::sync::atomic::AtomicU32::new(0),
              #[cfg(all(test, any(m2v_gpu, m2v_cpu_icd)))]
 diff --git a/crates/metal2vulkan-runtime/src/texture.rs b/crates/metal2vulkan-runtime/src/texture.rs
-index bffb1de1803195357c9261feab154eafbb2378a3..4ba32a1072c0346cfbaefa207ec89cb565f43c72 100644
+index be1f88fbc763b9beb1f7064d8b330e15188bb6b5..d07479cd4bdddc68837079af71bd833c44666579 100644
 --- a/crates/metal2vulkan-runtime/src/texture.rs
 +++ b/crates/metal2vulkan-runtime/src/texture.rs
 @@ -104,7 +104,7 @@ pub enum StorageMode {
